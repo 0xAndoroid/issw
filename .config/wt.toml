@@ -1,0 +1,11 @@
+# `wt merge --no-commit` runs this on the one commit about to land on main: every check the
+# pull-request workflow ran, then the push that lands it.
+[[pre-merge]]
+base = "git fetch -q origin main && test \"$(git rev-parse HEAD^)\" = \"$(git rev-parse origin/main)\""
+
+[[pre-merge]]
+fmt = "cargo fmt -q --message-format=short --check"
+typos = "typos"
+
+[[pre-merge]]
+push = "git push origin HEAD:main"

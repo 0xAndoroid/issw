@@ -49,6 +49,6 @@ Never run cargo commands in parallel. Always run them sequentially, one at a tim
 This includes `multi_tool_use.parallel`, background shells, separate terminal sessions,
 and concurrent agents. Cargo can contend on file locks and interleave output.
 
-### PR Reviews
+### Reviews
 
 Unless otherwise prompted, DO NOT run tests, clippy, build, fmt, etc. These are embedded in CI checks.

@@ -3,12 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -29,7 +27,6 @@ jobs:
 
   rust:
     name: Rust
-    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
