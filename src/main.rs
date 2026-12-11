@@ -235,10 +235,10 @@ fn find_source<'a>(sources: &'a [InputSource], query: &str) -> Result<&'a InputS
         return Ok(source);
     }
 
-    let query = query.to_lowercase();
+    let query = fold_for_match(query);
     let mut matches = sources.iter().filter(|source| {
-        source.info.id.to_lowercase().contains(&query)
-            || source.info.name.to_lowercase().contains(&query)
+        fold_for_match(&source.info.id).contains(&query)
+            || fold_for_match(&source.info.name).contains(&query)
     });
 
     let Some(first) = matches.next() else {
@@ -250,6 +250,15 @@ fn find_source<'a>(sources: &'a [InputSource], query: &str) -> Result<&'a InputS
     }
 
     Ok(first)
+}
+
+fn fold_for_match(text: &str) -> String {
+    let lower = text.to_lowercase();
+    if lower.contains('ς') {
+        lower.replace('ς', "σ")
+    } else {
+        lower
+    }
 }
 
 fn input_source_from_ref(raw: NonNull<c_void>) -> Option<InputSource> {
@@ -444,6 +453,18 @@ mod tests {
             find_source(&sources, "u.s"),
             Err(Error::AmbiguousMatch)
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn substring_matching_ignores_sigma_position() -> Result<(), Error> {
+        let sources = [source("el", "ΕΛΛΑΣ"), source("es", "ΙΣΠΑΝΙΑ")];
+
+        assert!(matches!(
+            find_source(&sources, "Σ"),
+            Err(Error::AmbiguousMatch)
+        ));
+        assert_eq!(find_source(&sources, "ΙΣ")?.info.id, "es");
         Ok(())
     }
 
