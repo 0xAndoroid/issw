@@ -33,8 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
-      - run: cargo fmt -q --message-format=short --check
+          components: clippy
       - run: cargo clippy -q --message-format=short -- -D warnings
       - uses: taiki-e/install-action@nextest
       - run: cargo nextest run --cargo-quiet --no-tests=fail

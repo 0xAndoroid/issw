@@ -1,5 +1,15 @@
 # `wt hook pre-merge -y` runs these on the commit about to land (`wt -y land <sha>` runs them, then
-# pushes): every check the pull-request workflow ran.
+# pushes): every check CI runs except the live input-source switch. Cargo steps stay in separate
+# blocks because blocks run in order while keys within one block run concurrently.
 [[pre-merge]]
 fmt = "cargo fmt -q --message-format=short --check"
 typos = "typos"
+
+[[pre-merge]]
+clippy = "cargo clippy -q --message-format=short -- -D warnings"
+
+[[pre-merge]]
+nextest = "cargo nextest run --cargo-quiet --no-tests=fail"
+
+[[pre-merge]]
+package = "cargo package --locked"
